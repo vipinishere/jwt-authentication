@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+  <head>
+    <title>index</title>
+  </head>
+  <body>
+    <h2>Register</h2>
+    <input type="text" placeholder="username" id="regUsername" />
+    <input id="regEmail" placeholder="Email" />
+    <input id="regPassword" placeholder="Password" type="password" />
+    <button onclick="register()">Register</button>
+
+    <h2>Login</h2>
+    <input id="loginEmail" placeholder="Email" />
+    <input id="loginPassword" placeholder="Password" type="password" />
+    <button onclick="login()">Login</button>
+
+    <h2>Actions</h2>
+    <button onclick="getProfile()">Get Profile (Protected)</button>
+    <button onclick="refreshToken()">Refresh Token</button>
+
+    <pre id="output"></pre>
+
+    <script>
+      const API = "http://localhost:3000";
+
+      let accessToken = null;
+
+      function show(data) {
+        document.getElementById("output").innerText = JSON.stringify(
+          data,
+          null,
+          2,
+        );
+      }
+
+      async function register() {
+        const username = document.getElementById("regUsername").value;
+        const email = document.getElementById("regEmail").value;
+        const password = document.getElementById("regPassword").value;
+
+        const res = await fetch(`${API}/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, email, password }),
+        });
+
+        const data = await res.json();
+        show(data);
+      }
+
+      async function login() {
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+
+        const res = await fetch(`${API}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ email, password }),
+        });
+
+        const data = await res.json();
+        accessToken = data.accessToken;
+        show(data);
+      }
+
+      async function getProfile() {
+        const res = await fetch(`${API}/profile`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+
+        const data = await res.json();
+        show(data);
+      }
+
+      async function refreshToken() {
+        const res = await fetch(`${API}/refresh-token`, {
+          method: "POST",
+          credentials: "include",
+        });
+
+        const data = await res.json();
+        accessToken = data.accessToken;
+        show(data);
+      }
+    </script>
+  </body>
+</html>
